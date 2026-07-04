@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: appointy_mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: appointy_app
+    ports:
+      - "4000:4000"
+      - "5173:5173"
+      - "5174:5174"
+    environment:
+      # Connect the backend to the MongoDB service created above
+      - MONGODB_URI=mongodb://mongodb:27017/appointy
+    depends_on:
+      - mongodb
+    # Optional volumes for live reloading during development
+    # Uncomment these if you want changes on host to reflect in the container
+    # volumes:
+    #   - ./backend:/app/backend
+    #   - ./frontend:/app/frontend
+    #   - ./admin:/app/admin
+    #   - /app/backend/node_modules
+    #   - /app/frontend/node_modules
+    #   - /app/admin/node_modules
+    restart: unless-stopped
+
+volumes:
+  mongodb_data:
